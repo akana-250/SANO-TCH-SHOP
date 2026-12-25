@@ -25,3 +25,11 @@ header input{flex:1;min-width:200px;padding:11px 14px;border:0;border-radius:8px
 .warn{background:#fffbeb;border:1px solid #f59e0b;border-radius:8px;padding:12px;margin:12px 0}
 footer{text-align:center;padding:20px;color:#4b5563}
 @media(max-width:750px){.layout{grid-template-columns:1fr}.cats{flex-direction:row;overflow-x:auto}.cats button{flex:0 0 92px;flex-direction:column;text-align:center;gap:2px;font-size:11px}.cats span{font-size:22px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.hero{margin-top:14px;background:#e8f0ff center/cover;border-radius:10px;padding:34px 20px}
+.hero.has-image{color:#fff}
+.tabs{display:flex;gap:8px;max-width:560px;margin:14px auto}
+.tabs button{flex:1;padding:12px;border:1px solid #0b2a5b;border-radius:8px;background:#fff;cursor:pointer;font:bold 13px Arial,sans-serif}
+.tabs button.active{background:#0b2a5b;color:#fff}
+.order{max-width:560px;margin:10px auto;background:#fff;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.order select{padding:9px}
