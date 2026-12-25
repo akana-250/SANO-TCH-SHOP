@@ -11,10 +11,12 @@
 <meta property="og:description" content="Electronics and CCTV installation. Order on WhatsApp or email.">
 <meta property="og:url" content="https://tech.isanokigalinews.co.rw/">
 <link rel="stylesheet" href="style.css">
+<style>#promo{margin-top:14px}#promo a{display:flex;align-items:center;gap:16px;background:linear-gradient(100deg,#064e3b,#047857);color:#fff;border-radius:12px;padding:14px;min-height:150px}#promo img{width:130px;height:130px;object-fit:contain;background:#fff;border-radius:10px}#promo b{display:block;font-size:20px}.off{background:#fbbf24;color:#111;border-radius:6px;padding:2px 8px;font-weight:bold;font-size:12px}s{opacity:.7;margin-right:8px;font-size:13px;font-weight:normal}</style>
 </head>
 <body>
 <header><div class="wrap"><a href="index.html" class="logo"><i>★</i> SANO <b>TECH SHOP</b></a><input id="search" type="search" data-ph="search"><span class="langs"><button type="button" data-lang="en">EN</button> <button type="button" data-lang="fr">FR</button> <button type="button" data-lang="rw">RW</button></span></div></header>
 <section class="wrap hero" id="hero"><div class="stars" aria-hidden="true">★ ★ ★</div><h1 id="headline"></h1><p id="subtitle"></p><a class="shopnow" href="#shop" data-t="shop"></a></section>
+<div class="wrap" id="promo" hidden></div>
 <section class="wrap" id="featuredBox" hidden><h2 class="sec"><i>★</i> <span data-t="featured"></span></h2><div class="grid" id="featured"></div></section>
 <div class="wrap" id="shop"><h2 class="sec" data-t="newp"></h2></div>
 <div class="wrap layout">
@@ -42,6 +44,24 @@ function drawCats(){
     return b;
   }));
 }
+const off=p=>Number(p.old_price_rwf)>Number(p.price_rwf)?Math.round((1-p.price_rwf/p.old_price_rwf)*100):0;
+function priceBox(p){
+  const d=el("div","price");
+  if(off(p)) d.append(el("s","",rwf(p.old_price_rwf)), rwf(p.price_rwf)+" ", el("span","off","-"+off(p)+"%"));
+  else d.textContent=rwf(p.price_rwf);
+  return d;
+}
+let slide=0;
+function promo(){
+  const list=[...products.filter(off),...products.filter(p=>!off(p))].slice(0,6);
+  $("promo").hidden=!list.length; if(!list.length) return;
+  const p=list[slide%list.length], a=el("a",""), text=el("div","");
+  a.href="product.html?id="+encodeURIComponent(p.id);
+  if(p.image_url){ const i=el("img"); i.src=p.image_url; i.alt=p.name; a.append(i); }
+  text.append(el("span","off",off(p)?"-"+off(p)+"%":"★ NEW"), el("b","",p.name), priceBox(p));
+  text.lastChild.style.color="#fde68a"; a.append(text); $("promo").replaceChildren(a);
+}
+setInterval(()=>{ if(!document.hidden && !$("promo").matches(":hover")){ slide++; promo(); } },5000);
 function card(p){
   const c=el("article","card"), pic=el("a","pic"), info=el("div","info"), buy=el("a","btn",t("buy"));
   const page="product.html?id="+encodeURIComponent(p.id), title=el("a","");
@@ -51,7 +71,7 @@ function card(p){
   title.href=page; title.append(el("strong","",p.name));
   buy.href="buy.html?id="+encodeURIComponent(p.id);
   if(p.featured) info.append(el("span","tag","★ "+t("featured")));
-  info.append(title, el("small","",p.description||""), el("div","price",rwf(p.price_rwf)), buy);
+  info.append(title, el("small","",p.description||""), priceBox(p), buy);
   c.append(pic,info); return c;
 }
 function render(){
@@ -78,7 +98,7 @@ loadSettings().then(s=>{ if(!s) return; cfg=s; catsList=catList(s.categories);
 (async()=>{
   const res=db ? await db.from("tech_products").select("*").order("created_at",{ascending:false}) : {error:true};
   if(res.error) state="error"; else { products=res.data; state="ok"; }
-  render();
+  render(); promo();
 })();
 </script>
 </body>
