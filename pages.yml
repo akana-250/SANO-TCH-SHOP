@@ -1,0 +1,71 @@
+name: SANO TECH pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Build product link pages
+        run: |
+          mkdir _site
+          rsync -a --exclude .git --exclude .github --exclude _site ./ _site/
+          node - <<'EOF'
+          const fs = require("fs");
+          const SITE = "https://tech.isanokigalinews.co.rw";
+          const cfg = fs.readFileSync("config.js", "utf8");
+          const url = cfg.match(/url:\s*"([^"]+)"/)[1];
+          const key = cfg.match(/key:\s*"([^"]+)"/)[1];
+          const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+          (async () => {
+            const res = await fetch(url + "/rest/v1/tech_products?select=*", { headers: { apikey: key } });
+            if (!res.ok) throw new Error("Supabase " + res.status);
+            const list = await res.json();
+            fs.mkdirSync("_site/p", { recursive: true });
+            const links = [SITE + "/"];
+            for (const p of list) {
+              const id = encodeURIComponent(p.id);
+              const title = esc(p.name + " - " + Number(p.price_rwf).toLocaleString("en-US") + " RWF");
+              const desc = esc((p.description || "Order from SANO TECH SHOP").slice(0, 150));
+              const image = p.image_url ? `<meta property="og:image" content="${esc(p.image_url)}">\n<meta name="twitter:card" content="summary_large_image">` : "";
+              fs.writeFileSync(`_site/p/${id}.html`, `<!DOCTYPE html>
+          <html lang="en"><head><meta charset="UTF-8">
+          <title>${title}</title>
+          <meta property="og:type" content="website">
+          <meta property="og:site_name" content="SANO TECH SHOP">
+          <meta property="og:title" content="${title}">
+          <meta property="og:description" content="${desc}">
+          <meta property="og:url" content="${SITE}/p/${id}.html">
+          ${image}
+          <script>location.replace("../product.html?id=${id}")</script>
+          </head><body><a href="../product.html?id=${id}">${title}</a></body></html>`);
+              links.push(SITE + "/product.html?id=" + id);
+            }
+            fs.writeFileSync("_site/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + links.map(l => `<url><loc>${esc(l)}</loc></url>`).join("\n") + "\n</urlset>\n");
+            console.log("Product pages:", list.length);
+          })().catch(e => { console.error(e); process.exit(1); });
+          EOF
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
