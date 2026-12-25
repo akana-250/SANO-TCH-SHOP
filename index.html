@@ -8,6 +8,7 @@
 </head>
 <body>
 <header><div class="wrap"><a href="index.html" class="logo">SANO <b>TECH SHOP</b></a><input id="search" type="search" placeholder="Search products..." aria-label="Search products"></div></header>
+<section class="wrap hero" id="hero"><h1 id="headline">Electronics you can trust</h1><p id="subtitle">Phones, TVs, computers, CCTV and more</p></section>
 <div class="wrap layout">
   <nav class="cats" id="cats" aria-label="Categories"></nav>
   <main class="grid" id="grid"><div class="note">Loading...</div></main>
@@ -18,11 +19,17 @@
 <script>
 let products=[], current="All";
 const grid=document.getElementById("grid"), search=document.getElementById("search"), cats=document.getElementById("cats");
-[["🛒","All"],...CATEGORIES].forEach(([icon,name])=>{
+function drawCats(list){ cats.replaceChildren(); [["🛒","All"],...list].forEach(([icon,name])=>{
   const b=el("button",name==="All"?"active":""); b.type="button";
   b.append(el("span","",icon), name);
   b.onclick=()=>{ current=name; cats.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b)); render(); };
   cats.append(b);
+}); }
+drawCats(CATEGORIES);
+loadSettings().then(s=>{ if(!s) return; drawCats(catList(s.categories));
+  if(s.headline) document.getElementById("headline").textContent=s.headline;
+  if(s.subtitle) document.getElementById("subtitle").textContent=s.subtitle;
+  if(s.banner_url){ const h=document.getElementById("hero"); h.classList.add("has-image"); h.style.backgroundImage=`linear-gradient(#0009,#0009),url("${encodeURI(s.banner_url)}")`; }
 });
 function render(){
   const term=search.value.trim().toLowerCase();
@@ -30,19 +37,4 @@ function render(){
   grid.replaceChildren(...list.map(p=>{
     const card=el("article","card"), pic=el("div","pic"), info=el("div","info"), buy=el("a","btn","Buy Now");
     if(p.image_url){ const i=el("img"); i.src=p.image_url; i.alt=p.name; i.loading="lazy"; pic.append(i); }
-    else pic.textContent="📦";
-    buy.href="buy.html?id="+encodeURIComponent(p.id);
-    info.append(el("strong","",p.name), el("small","",p.description||""), el("div","price",rwf(p.price_rwf)), buy);
-    card.append(pic,info); return card;
-  }));
-  if(!list.length) grid.append(el("div","note","No products here yet."));
-}
-search.oninput=render;
-(async()=>{
-  const res=db ? await db.from("tech_products").select("*").order("created_at",{ascending:false}) : {error:true};
-  if(res.error){ grid.replaceChildren(el("div","note","We could not load products. Please reload.")); return; }
-  products=res.data; render();
-})();
-</script>
-</body>
-</html>
+    else pic.
