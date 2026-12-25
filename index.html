@@ -37,4 +37,19 @@ function render(){
   grid.replaceChildren(...list.map(p=>{
     const card=el("article","card"), pic=el("div","pic"), info=el("div","info"), buy=el("a","btn","Buy Now");
     if(p.image_url){ const i=el("img"); i.src=p.image_url; i.alt=p.name; i.loading="lazy"; pic.append(i); }
-    else pic.
+    else pic.textContent="📦";
+    buy.href="buy.html?id="+encodeURIComponent(p.id);
+    info.append(el("strong","",p.name), el("small","",p.description||""), el("div","price",rwf(p.price_rwf)), buy);
+    card.append(pic,info); return card;
+  }));
+  if(!list.length) grid.append(el("div","note","No products here yet."));
+}
+search.oninput=render;
+(async()=>{
+  const res=db ? await db.from("tech_products").select("*").order("created_at",{ascending:false}) : {error:true};
+  if(res.error){ grid.replaceChildren(el("div","note","We could not load products. Please reload.")); return; }
+  products=res.data; render();
+})();
+</script>
+</body>
+</html>
