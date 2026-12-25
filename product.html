@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product | SANO TECH SHOP</title>
+<meta name="description" content="Product from SANO TECH SHOP. Order on WhatsApp or email.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><a href="index.html" class="logo"><i>★</i> SANO <b>TECH SHOP</b></a><span class="langs"><button type="button" data-lang="en">EN</button> <button type="button" data-lang="fr">FR</button> <button type="button" data-lang="rw">RW</button></span></div></header>
+<main class="wrap"><div class="box" id="product">Loading...</div></main>
+<footer><a href="index.html">← SANO TECH SHOP</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="lang.js"></script>
+<script>
+let product=null, state="loading";
+const box=document.getElementById("product");
+const id=new URLSearchParams(location.search).get("id");
+
+function meta(tag,attr,name,key,value){
+  let n=document.head.querySelector(tag+"["+attr+'="'+name+'"]');
+  if(!n){ n=document.createElement(tag); n.setAttribute(attr,name); document.head.append(n); }
+  n.setAttribute(key,value);
+}
+function seo(p){
+  const url=location.origin+location.pathname+"?id="+encodeURIComponent(p.id);
+  const desc=(p.name+" - "+rwf(p.price_rwf)+". "+(p.description||"")).slice(0,160);
+  document.title=p.name+" | SANO TECH SHOP";
+  meta("meta","name","description","content",desc);
+  meta("link","rel","canonical","href",url);
+  meta("meta","property","og:title","content",p.name);
+  meta("meta","property","og:description","content",desc);
+  if(p.image_url) meta("meta","property","og:image","content",p.image_url);
+  const data={"@context":"https://schema.org","@type":"Product",name:p.name,
+    description:p.description||p.name,category:p.category,
+    offers:{"@type":"Offer",price:Number(p.price_rwf||0),priceCurrency:"RWF",url:url}};
+  if(p.image_url) data.image=p.image_url;
+  const s=document.createElement("script"); s.type="application/ld+json";
+  s.textContent=JSON.stringify(data); document.head.append(s);
+}
+function render(){
+  if(state!=="ok"){
+    box.textContent=state==="loading"?"Loading...":state==="missing"?"Product not found.":"We could not load this product. Please reload.";
+    return;
+  }
+  const p=product, pic=el("div","pic"), buy=el("a","btn",t("buy"));
+  if(p.image_url){ const i=el("img"); i.src=p.image_url; i.alt=p.name; pic.append(i); }
+  else pic.textContent="📦";
+  buy.href="buy.html?id="+encodeURIComponent(p.id);
+  box.replaceChildren(pic, el("small","tag",p.category||""), el("h1","",p.name),
+    el("div","price",rwf(p.price_rwf)), el("p","",p.description||""), buy);
+}
+document.addEventListener("lang",render);
+(async()=>{
+  if(!id) state="missing";
+  else {
+    await loadSettings();
+    const res=db ? await db.from("tech_products").select("*").eq("id",id).maybeSingle() : {error:true};
+    if(res.error) state="error";
+    else if(!res.data) state="missing";
+    else { product=res.data; state="ok"; seo(product); }
+  }
+  render();
+})();
+</script>
+</body>
+</html>
