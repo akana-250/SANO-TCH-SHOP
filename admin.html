@@ -37,6 +37,7 @@
         <label for="file">Photos (up to 5, the first is the main one)</label><input id="file" type="file" accept="image/*" multiple>
         <div class="thumbs" id="thumbs"></div>
         <p style="height:12px"></p><button class="btn">Save product</button>
+        <p class="warn" id="addMsg" role="status" hidden></p>
         <p style="height:8px"></p><button type="button" class="btn mail" id="cancel">Clear</button>
       </form>
       <div class="grid" id="list"></div>
@@ -55,7 +56,7 @@
 <script src="config.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const say=t=>{ $("msg").hidden=!t; $("msg").textContent=t||""; };
+const say=t=>{ ["msg","addMsg"].forEach(id=>{ $(id).hidden=!t; $(id).textContent=t||""; }); };
 const FIELDS=[["headline","Home headline"],["subtitle","Home subtitle"],["whatsapp","WhatsApp number"],["email","Order email"],["momo_code","MoMo Pay code"],["momo_phone","Payment phone number"],["bank_name","Bank name"],["bank_account","Bank account"],["account_name","Account name"],["categories","Categories (one per line: icon, space, name)"]];
 FIELDS.forEach(([key,label])=>{
   const l=el("label","",label), i=el(key==="categories"?"textarea":"input"); l.htmlFor=i.id="s_"+key;
@@ -142,7 +143,8 @@ async function upload(file){
   return db.storage.from("studio-media").getPublicUrl(up.data.path).data.publicUrl;
 }
 function reset(){ editing=null; photos=[]; drawThumbs(); $("add").reset(); $("formTitle").textContent="Add product"; }
-$("cancel").onclick=reset;
+$("cancel").onclick=()=>{ reset(); say(""); };
+$("add").addEventListener("invalid",e=>say("Check this field: "+(e.target.labels[0]?.textContent||e.target.id)),true);
 $("add").onsubmit=async e=>{
   e.preventDefault();
   const button=e.submitter, files=[...$("file").files];
