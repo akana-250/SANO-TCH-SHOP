@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buy | SANO TECH SHOP</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><a href="index.html" class="logo">← SANO <b>TECH SHOP</b></a></div></header>
+<div class="wrap">
+  <div class="box" id="product">Loading...</div>
+  <form class="box" id="order" hidden>
+    <h2>Your order</h2>
+    <label for="name">Your name</label><input id="name" required>
+    <label for="phone">Your phone</label><input id="phone" type="tel" required>
+    <label for="qty">Quantity</label><input id="qty" type="number" min="1" value="1" required>
+    <label for="place">Delivery place</label><input id="place" required>
+    <h3 style="margin:16px 0 6px">Payment</h3>
+    <div id="pay"></div>
+    <div class="warn">Before you confirm a payment, check that the name shown is <strong id="owner"></strong>.</div>
+    <button class="btn wa" name="via" value="wa">Order on WhatsApp</button>
+    <p style="height:8px"></p>
+    <button class="btn mail" name="via" value="mail">Order by Email</button>
+  </form>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+let item;
+const box=document.getElementById("product"), form=document.getElementById("order");
+const pay=[["MoMo Pay code",SHOP.momoCode],["Phone",SHOP.momoPhone],[SHOP.bankName+" account",SHOP.bankAccount]];
+pay.filter(x=>x[1]).forEach(([k,v])=>{ const p=el("p",""); p.append(k+": ", el("strong","",v)); document.getElementById("pay").append(p); });
+document.getElementById("owner").textContent=SHOP.accountName;
+(async()=>{
+  const id=new URLSearchParams(location.search).get("id");
+  const res=id&&db ? await db.from("tech_products").select("*").eq("id",id).maybeSingle() : {};
+  item=res.data;
+  if(!item){ box.textContent="Product not found."; return; }
+  const pic=el("div","pic");
+  if(item.image_url){ const i=el("img"); i.src=item.image_url; i.alt=item.name; pic.append(i); }
+  box.replaceChildren(pic, el("h2","",item.name), el("p","",item.description||""), el("div","price",rwf(item.price_rwf)));
+  form.hidden=false;
+})();
+form.onsubmit=e=>{
+  e.preventDefault();
+  const v=id=>document.getElementById(id).value.trim();
+  const qty=Math.max(1,parseInt(v("qty"),10)||1);
+  const text=`Hello SANO TECH SHOP, I want to buy:\n${item.name}\nQuantity: ${qty}\nTotal: ${rwf(item.price_rwf*qty)}\nName: ${v("name")}\nPhone: ${v("phone")}\nDelivery: ${v("place")}`;
+  location.href = e.submitter && e.submitter.value==="mail"
+    ? `mailto:${SHOP.email}?subject=${encodeURIComponent("Order: "+item.name)}&body=${encodeURIComponent(text)}`
+    : `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(text)}`;
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SANO TECH SHOP</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><a href="index.html" class="logo">SANO <b>TECH SHOP</b></a><input id="search" type="search" placeholder="Search products..." aria-label="Search products"></div></header>
+<div class="wrap layout">
+  <nav class="cats" id="cats" aria-label="Categories"></nav>
+  <main class="grid" id="grid"><div class="note">Loading...</div></main>
+</div>
+<footer>© 2026 SANO TECH SHOP · <a href="admin.html">Admin</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+let products=[], current="All";
+const grid=document.getElementById("grid"), search=document.getElementById("search"), cats=document.getElementById("cats");
+[["🛒","All"],...CATEGORIES].forEach(([icon,name])=>{
+  const b=el("button",name==="All"?"active":""); b.type="button";
+  b.append(el("span","",icon), name);
+  b.onclick=()=>{ current=name; cats.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b)); render(); };
+  cats.append(b);
+});
+function render(){
+  const term=search.value.trim().toLowerCase();
+  const list=products.filter(p=>(current==="All"||p.category===current)&&(p.name+" "+(p.description||"")).toLowerCase().includes(term));
+  grid.replaceChildren(...list.map(p=>{
+    const card=el("article","card"), pic=el("div","pic"), info=el("div","info"), buy=el("a","btn","Buy Now");
+    if(p.image_url){ const i=el("img"); i.src=p.image_url; i.alt=p.name; i.loading="lazy"; pic.append(i); }
+    else pic.textContent="📦";
+    buy.href="buy.html?id="+encodeURIComponent(p.id);
+    info.append(el("strong","",p.name), el("small","",p.description||""), el("div","price",rwf(p.price_rwf)), buy);
+    card.append(pic,info); return card;
+  }));
+  if(!list.length) grid.append(el("div","note","No products here yet."));
+}
+search.oninput=render;
+(async()=>{
+  const res=db ? await db.from("tech_products").select("*").order("created_at",{ascending:false}) : {error:true};
+  if(res.error){ grid.replaceChildren(el("div","note","We could not load products. Please reload.")); return; }
+  products=res.data; render();
+})();
+</script>
+</body>
+</html>
