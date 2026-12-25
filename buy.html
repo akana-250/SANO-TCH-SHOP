@@ -7,25 +7,26 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div class="wrap"><a href="index.html" class="logo">← SANO <b>TECH SHOP</b></a></div></header>
+<header><div class="wrap"><a href="index.html" class="logo">← SANO <b>TECH SHOP</b></a><span class="langs"><button type="button" data-lang="en">EN</button> <button type="button" data-lang="fr">FR</button> <button type="button" data-lang="rw">RW</button></span></div></header>
 <div class="wrap">
   <div class="box" id="product">Loading...</div>
   <form class="box" id="order" hidden>
-    <h2>Your order</h2>
-    <label for="name">Your name</label><input id="name" required>
-    <label for="phone">Your phone</label><input id="phone" type="tel" required>
-    <label for="qty">Quantity</label><input id="qty" type="number" min="1" value="1" required>
-    <label for="place">Delivery place</label><input id="place" required>
-    <h3 style="margin:16px 0 6px">Payment</h3>
+    <h2 data-t="order"></h2>
+    <label for="name" data-t="name"></label><input id="name" required>
+    <label for="phone" data-t="phone"></label><input id="phone" type="tel" required>
+    <label for="qty" data-t="qty"></label><input id="qty" type="number" min="1" value="1" required>
+    <label for="place" data-t="place"></label><input id="place" required>
+    <h3 style="margin:16px 0 6px" data-t="payment"></h3>
     <div id="pay"></div>
-    <div class="warn">Before you confirm a payment, check that the name shown is <strong id="owner"></strong>.</div>
-    <button class="btn wa" name="via" value="wa">Order on WhatsApp</button>
+    <div class="warn"><span data-t="check"></span> <strong id="owner"></strong>.</div>
+    <button class="btn wa" name="via" value="wa" data-t="wa"></button>
     <p style="height:8px"></p>
-    <button class="btn mail" name="via" value="mail">Order by Email</button>
+    <button class="btn mail" name="via" value="mail" data-t="mail"></button>
   </form>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="lang.js"></script>
 <script>
 let item;
 const box=document.getElementById("product"), form=document.getElementById("order");
