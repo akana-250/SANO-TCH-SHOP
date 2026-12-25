@@ -17,7 +17,28 @@
 <script src="config.js"></script>
 <script src="lang.js"></script>
 <script>
-let product=null, state="loading";
+let product=null, state="loading", photo=null;
+const link=()=>location.origin+location.pathname+"?id="+encodeURIComponent(product.id);
+const caption=()=>"🔥 "+product.name+"\n💰 "+rwf(product.price_rwf)+"\n🛒 SANO TECH SHOP\n"+link();
+/* Ifoto itegurwa mbere, kugira ngo Share ihite ikora */
+async function prepare(){
+  try{ const b=await (await fetch(product.image_url)).blob(); photo=new File([b],"product.jpg",{type:b.type||"image/jpeg"}); }catch(e){ console.error(e); }
+}
+function shareBox(){
+  const d=el("div",""), note=el("p","");
+  const add=(label,cls,fn)=>{ const b=el("button",cls,label); b.type="button"; b.style.marginTop="8px"; b.onclick=fn; d.append(b); };
+  const copy=()=>navigator.clipboard.writeText(caption()).then(()=>true,()=>false);
+  if(navigator.share) add("📤 Share photo + link","btn",async()=>{
+    copy();
+    const data={text:caption()};
+    if(photo&&navigator.canShare&&navigator.canShare({files:[photo]})) data.files=[photo];
+    try{ await navigator.share(data); }catch(e){ if(e.name!=="AbortError") note.textContent="Sharing failed. Use the buttons below."; }
+  });
+  add("WhatsApp","btn wa",()=>open("https://wa.me/?text="+encodeURIComponent(caption()),"_blank"));
+  add("Facebook","btn mail",()=>open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(link()),"_blank"));
+  add("Copy text + link","btn mail",async()=>{ note.textContent=await copy()?"Copied.":"Could not copy."; });
+  d.append(note); return d;
+}
 const box=document.getElementById("product");
 const id=new URLSearchParams(location.search).get("id");
 
@@ -61,7 +82,7 @@ function render(){
   price.append(rwf(p.price_rwf));
   buy.href="buy.html?id="+encodeURIComponent(p.id);
   box.replaceChildren(pic, thumbs, el("small","tag",p.category||""), el("h1","",p.name),
-    price, el("p","",p.description||""), buy);
+    price, el("p","",p.description||""), buy, shareBox());
 }
 document.addEventListener("lang",render);
 (async()=>{
@@ -71,7 +92,7 @@ document.addEventListener("lang",render);
     const res=db ? await db.from("tech_products").select("*").eq("id",id).maybeSingle() : {error:true};
     if(res.error) state="error";
     else if(!res.data) state="missing";
-    else { product=res.data; state="ok"; seo(product); }
+    else { product=res.data; state="ok"; seo(product); if(product.image_url) prepare(); }
   }
   render();
 })();
