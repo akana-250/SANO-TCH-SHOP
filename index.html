@@ -43,12 +43,15 @@ function drawCats(){
   }));
 }
 function card(p){
-  const c=el("article","card"), pic=el("div","pic"), info=el("div","info"), buy=el("a","btn",t("buy"));
+  const c=el("article","card"), pic=el("a","pic"), info=el("div","info"), buy=el("a","btn",t("buy"));
+  const page="product.html?id="+encodeURIComponent(p.id), title=el("a","");
   if(p.image_url){ const i=el("img"); i.src=p.image_url; i.alt=p.name; i.loading="lazy"; pic.append(i); }
   else pic.textContent="📦";
+  pic.href=page; pic.setAttribute("aria-label",p.name);
+  title.href=page; title.append(el("strong","",p.name));
   buy.href="buy.html?id="+encodeURIComponent(p.id);
   if(p.featured) info.append(el("span","tag","★ "+t("featured")));
-  info.append(el("strong","",p.name), el("small","",p.description||""), el("div","price",rwf(p.price_rwf)), buy);
+  info.append(title, el("small","",p.description||""), el("div","price",rwf(p.price_rwf)), buy);
   c.append(pic,info); return c;
 }
 function render(){
