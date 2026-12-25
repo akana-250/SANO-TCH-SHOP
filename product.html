@@ -6,6 +6,7 @@
 <title>Product | SANO TECH SHOP</title>
 <meta name="description" content="Product from SANO TECH SHOP. Order on WhatsApp or email.">
 <link rel="stylesheet" href="style.css">
+<style>.thumbs{display:flex;gap:8px;overflow-x:auto;margin:8px 0}.thumbs button{border:2px solid #d1d5db;border-radius:8px;background:#fff;padding:2px;cursor:pointer;flex:0 0 auto}.thumbs button.active{border-color:#047857}.thumbs img{display:block;width:64px;height:64px;object-fit:contain}s{opacity:.7;margin-right:8px;font-weight:normal}</style>
 </head>
 <body>
 <header><div class="wrap"><a href="index.html" class="logo"><i>★</i> SANO <b>TECH SHOP</b></a><span class="langs"><button type="button" data-lang="en">EN</button> <button type="button" data-lang="fr">FR</button> <button type="button" data-lang="rw">RW</button></span></div></header>
@@ -37,7 +38,7 @@ function seo(p){
   const data={"@context":"https://schema.org","@type":"Product",name:p.name,
     description:p.description||p.name,category:p.category,
     offers:{"@type":"Offer",price:Number(p.price_rwf||0),priceCurrency:"RWF",url:url}};
-  if(p.image_url) data.image=p.image_url;
+  if(p.image_url) data.image=p.images?.length?p.images:p.image_url;
   const s=document.createElement("script"); s.type="application/ld+json";
   s.textContent=JSON.stringify(data); document.head.append(s);
 }
@@ -47,11 +48,20 @@ function render(){
     return;
   }
   const p=product, pic=el("div","pic"), buy=el("a","btn",t("buy"));
-  if(p.image_url){ const i=el("img"); i.src=p.image_url; i.alt=p.name; pic.append(i); }
+  const all=p.images?.length?p.images:(p.image_url?[p.image_url]:[]), thumbs=el("div","thumbs"), main=el("img");
+  if(all.length){ main.src=all[0]; main.alt=p.name; pic.append(main); }
   else pic.textContent="📦";
+  if(all.length>1) all.forEach((url,n)=>{
+    const b=el("button",n?"":"active"), i=el("img"); b.type="button"; i.src=url; i.alt=p.name+" "+(n+1); b.append(i);
+    b.onclick=()=>{ main.src=url; [...thumbs.children].forEach(x=>x.classList.toggle("active",x===b)); };
+    thumbs.append(b);
+  });
+  const price=el("div","price");
+  if(Number(p.old_price_rwf)>Number(p.price_rwf)) price.append(el("s","",rwf(p.old_price_rwf)));
+  price.append(rwf(p.price_rwf));
   buy.href="buy.html?id="+encodeURIComponent(p.id);
-  box.replaceChildren(pic, el("small","tag",p.category||""), el("h1","",p.name),
-    el("div","price",rwf(p.price_rwf)), el("p","",p.description||""), buy);
+  box.replaceChildren(pic, thumbs, el("small","tag",p.category||""), el("h1","",p.name),
+    price, el("p","",p.description||""), buy);
 }
 document.addEventListener("lang",render);
 (async()=>{
