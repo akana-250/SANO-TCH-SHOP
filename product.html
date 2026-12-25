@@ -18,7 +18,9 @@
 <script src="lang.js"></script>
 <script>
 let product=null, state="loading", photo=null;
-const link=()=>location.origin+location.pathname+"?id="+encodeURIComponent(product.id);
+let preview=false;
+const link=()=>preview ? new URL("p/"+encodeURIComponent(product.id)+".html",location.href).href
+  : location.origin+location.pathname+"?id="+encodeURIComponent(product.id);
 const caption=()=>"🔥 "+product.name+"\n💰 "+rwf(product.price_rwf)+"\n🛒 SANO TECH SHOP\n"+link();
 /* Ifoto itegurwa mbere, kugira ngo Share ihite ikora */
 async function prepare(){
@@ -92,7 +94,8 @@ document.addEventListener("lang",render);
     const res=db ? await db.from("tech_products").select("*").eq("id",id).maybeSingle() : {error:true};
     if(res.error) state="error";
     else if(!res.data) state="missing";
-    else { product=res.data; state="ok"; seo(product); if(product.image_url) prepare(); }
+    else { product=res.data; state="ok"; seo(product); if(product.image_url) prepare();
+      fetch("p/"+encodeURIComponent(product.id)+".html",{method:"HEAD"}).then(r=>preview=r.ok).catch(()=>{}); }
   }
   render();
 })();
