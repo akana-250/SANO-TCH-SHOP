@@ -29,9 +29,11 @@
 <script>
 let item;
 const box=document.getElementById("product"), form=document.getElementById("order");
-const pay=[["MoMo Pay code",SHOP.momoCode],["Phone",SHOP.momoPhone],[SHOP.bankName+" account",SHOP.bankAccount]];
-pay.filter(x=>x[1]).forEach(([k,v])=>{ const p=el("p",""); p.append(k+": ", el("strong","",v)); document.getElementById("pay").append(p); });
-document.getElementById("owner").textContent=SHOP.accountName;
+const ready=loadSettings().then(()=>{
+  const pay=[["MoMo Pay code",SHOP.momoCode],["Phone",SHOP.momoPhone],[(SHOP.bankName||"Bank")+" account",SHOP.bankAccount]];
+  pay.filter(x=>x[1]).forEach(([k,v])=>{ const p=el("p",""); p.append(k+": ", el("strong","",v)); document.getElementById("pay").append(p); });
+  document.getElementById("owner").textContent=SHOP.accountName;
+});
 (async()=>{
   const id=new URLSearchParams(location.search).get("id");
   const res=id&&db ? await db.from("tech_products").select("*").eq("id",id).maybeSingle() : {};
@@ -40,14 +42,20 @@ document.getElementById("owner").textContent=SHOP.accountName;
   const pic=el("div","pic");
   if(item.image_url){ const i=el("img"); i.src=item.image_url; i.alt=item.name; pic.append(i); }
   box.replaceChildren(pic, el("h2","",item.name), el("p","",item.description||""), el("div","price",rwf(item.price_rwf)));
+  await ready;
   form.hidden=false;
 })();
-form.onsubmit=e=>{
+form.onsubmit=async e=>{
   e.preventDefault();
+  const via=e.submitter&&e.submitter.value;
   const v=id=>document.getElementById(id).value.trim();
   const qty=Math.max(1,parseInt(v("qty"),10)||1);
   const text=`Hello SANO TECH SHOP, I want to buy:\n${item.name}\nQuantity: ${qty}\nTotal: ${rwf(item.price_rwf*qty)}\nName: ${v("name")}\nPhone: ${v("phone")}\nDelivery: ${v("place")}`;
-  location.href = e.submitter && e.submitter.value==="mail"
+  const buttons=form.querySelectorAll("button"); buttons.forEach(b=>b.disabled=true);
+  const {error}=await db.rpc("place_order",{p_product:item.id,p_qty:qty,p_name:v("name"),p_phone:v("phone"),p_place:v("place")});
+  buttons.forEach(b=>b.disabled=false);
+  if(error) console.error(error.message);
+  location.href = via==="mail"
     ? `mailto:${SHOP.email}?subject=${encodeURIComponent("Order: "+item.name)}&body=${encodeURIComponent(text)}`
     : `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(text)}`;
 };
