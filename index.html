@@ -12,9 +12,15 @@
 <meta property="og:url" content="https://tech.isanokigalinews.co.rw/">
 <link rel="stylesheet" href="style.css">
 <style>#promo{margin-top:14px}#promo a{display:flex;align-items:center;gap:16px;background:linear-gradient(100deg,#064e3b,#047857);color:#fff;border-radius:12px;padding:14px;min-height:150px}#promo img{width:130px;height:130px;object-fit:contain;background:#fff;border-radius:10px}#promo b{display:block;font-size:20px}.off{background:#fbbf24;color:#111;border-radius:6px;padding:2px 8px;font-weight:bold;font-size:12px}s{opacity:.7;margin-right:8px;font-size:13px;font-weight:normal}</style>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#064e3b">
 </head>
 <body>
-<header><div class="wrap"><a href="index.html" class="logo"><i>★</i> SANO <b>TECH SHOP</b></a><input id="search" type="search" data-ph="search"><span class="langs"><button type="button" data-lang="en">EN</button> <button type="button" data-lang="fr">FR</button> <button type="button" data-lang="rw">RW</button></span></div></header>
+<style>#splash{position:fixed;inset:0;z-index:20;background:#2a2b30;display:flex;align-items:center;justify-content:center;animation:bye .4s 1s forwards;pointer-events:none}#splash img{width:min(220px,55vw)}@keyframes bye{to{opacity:0;visibility:hidden}}</style>
+<div id="splash" aria-hidden="true"><img src="icon-512.png" alt=""></div>
+<header><div class="wrap"><a href="index.html" class="logo"><img src="icon-192.png" alt="" width="34" height="34" style="vertical-align:middle;border-radius:8px"> SANO <b>TECH SHOP</b></a><input id="search" type="search" data-ph="search"><span class="langs"><button type="button" data-lang="en">EN</button> <button type="button" data-lang="fr">FR</button> <button type="button" data-lang="rw">RW</button></span></div></header>
 <section class="wrap hero" id="hero"><div class="stars" aria-hidden="true">★ ★ ★</div><h1 id="headline"></h1><p id="subtitle"></p><a class="shopnow" href="#shop" data-t="shop"></a></section>
 <div class="wrap" id="promo" hidden></div>
 <section class="wrap" id="featuredBox" hidden><h2 class="sec"><i>★</i> <span data-t="featured"></span></h2><div class="grid" id="featured"></div></section>
