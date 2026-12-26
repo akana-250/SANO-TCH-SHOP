@@ -6,7 +6,19 @@
 <title>Product | SANO TECH SHOP</title>
 <meta name="description" content="Product from SANO TECH SHOP. Order on WhatsApp or email.">
 <link rel="stylesheet" href="style.css">
-<style>.thumbs{display:flex;gap:8px;overflow-x:auto;margin:8px 0}.thumbs button{border:2px solid #d1d5db;border-radius:8px;background:#fff;padding:2px;cursor:pointer;flex:0 0 auto}.thumbs button.active{border-color:#047857}.thumbs img{display:block;width:64px;height:64px;object-fit:contain}s{opacity:.7;margin-right:8px;font-weight:normal}</style>
+<style>.thumbs{display:flex;gap:8px;overflow-x:auto;margin:8px 0}.thumbs button{border:2px solid #d1d5db;border-radius:8px;background:#fff;padding:2px;cursor:pointer;flex:0 0 auto}.thumbs button.active{border-color:#047857}.thumbs img{display:block;width:64px;height:64px;object-fit:contain}s{opacity:.7;margin-right:8px;font-weight:normal}
+#product{display:flex;flex-direction:column;gap:8px}
+#product h1{font-size:22px;line-height:1.3}#product .price{font-size:24px}
+#product>.btn{margin:8px 0 0;padding:15px;font-size:16px;border-radius:999px}
+.share{border-top:1px solid #e5e7eb;margin-top:12px;padding-top:14px;text-align:center}
+.share h2{font-size:13px;color:#4b5563;margin-bottom:12px}
+.share-row{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.share-row button{display:flex;flex-direction:column;align-items:center;gap:6px;width:76px;border:0;background:none;cursor:pointer;font:12px Arial,sans-serif;color:#374151}
+.share-row span{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;color:#fff}
+.share-row svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.share-row button:hover span{filter:brightness(1.1);transform:translateY(-2px)}
+.share-row button:focus-visible{outline:3px solid #fbbf24;border-radius:10px}
+.share p{font-size:13px;color:#047857;margin-top:8px}</style>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -31,20 +43,33 @@ const caption=()=>"🔥 "+product.name+"\n💰 "+rwf(product.price_rwf)+"\n🛒 
 async function prepare(){
   try{ const b=await (await fetch(product.image_url)).blob(); photo=new File([b],"product.jpg",{type:b.type||"image/jpeg"}); }catch(e){ console.error(e); }
 }
+const SHARE={en:{title:"Share this product",more:"Share",copy:"Copy link",done:"Copied.",fail:"Could not copy.",err:"Sharing failed. Use the other buttons."},
+  fr:{title:"Partager ce produit",more:"Partager",copy:"Copier",done:"Copié.",fail:"Copie impossible.",err:"Échec du partage."},
+  rw:{title:"Sangiza iki gicuruzwa",more:"Sangiza",copy:"Koporora",done:"Byakopiwe.",fail:"Ntibyakopiwe.",err:"Gusangiza byanze. Koresha izindi buto."}};
+/* utumenyetso tworoheje */
+const ICON={
+  more:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>',
+  chat:'<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/>',
+  fb:'<path d="M15 3h-2a4 4 0 0 0-4 4v3H7v4h2v7h4v-7h2.5l.5-4h-3V7a1 1 0 0 1 1-1h2z"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'};
 function shareBox(){
-  const d=el("div",""), note=el("p","");
-  const add=(label,cls,fn)=>{ const b=el("button",cls,label); b.type="button"; b.style.marginTop="8px"; b.onclick=fn; d.append(b); };
+  const L=SHARE[LANG]||SHARE.en, d=el("div","share"), row=el("div","share-row"), note=el("p","");
+  const add=(label,icon,color,fn)=>{
+    const b=el("button",""), c=el("span",""); b.type="button"; c.style.background=color;
+    c.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[icon]+'</svg>';
+    b.append(c,label); b.onclick=fn; row.append(b);
+  };
   const copy=()=>navigator.clipboard.writeText(caption()).then(()=>true,()=>false);
-  if(navigator.share) add("📤 Share photo + link","btn",async()=>{
+  add("WhatsApp","chat","#1faa53",()=>open("https://wa.me/?text="+encodeURIComponent(caption()),"_blank"));
+  add("Facebook","fb","#1877f2",()=>open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(link()),"_blank"));
+  add(L.copy,"copy","#6b7280",async()=>{ note.textContent=await copy()?L.done:L.fail; });
+  if(navigator.share) add(L.more,"more","#064e3b",async()=>{
     copy();
     const data={text:caption()};
     if(photo&&navigator.canShare&&navigator.canShare({files:[photo]})) data.files=[photo];
-    try{ await navigator.share(data); }catch(e){ if(e.name!=="AbortError") note.textContent="Sharing failed. Use the buttons below."; }
+    try{ await navigator.share(data); }catch(e){ if(e.name!=="AbortError") note.textContent=L.err; }
   });
-  add("WhatsApp","btn wa",()=>open("https://wa.me/?text="+encodeURIComponent(caption()),"_blank"));
-  add("Facebook","btn mail",()=>open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(link()),"_blank"));
-  add("Copy text + link","btn mail",async()=>{ note.textContent=await copy()?"Copied.":"Could not copy."; });
-  d.append(note); return d;
+  d.append(el("h2","",L.title),row,note); return d;
 }
 const box=document.getElementById("product");
 const id=new URLSearchParams(location.search).get("id");
