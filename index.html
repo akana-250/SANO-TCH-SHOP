@@ -16,20 +16,14 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#064e3b">
-  
 <!-- Google Tag Manager -->
-<script>
-(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;
-f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-K23VH3FJ');
-</script>
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-K23VH3FJ');</script>
 <!-- End Google Tag Manager -->
-
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K23VH3FJ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <style>#splash{position:fixed;inset:0;z-index:20;background:#2a2b30;display:flex;align-items:center;justify-content:center;animation:bye .4s 1s forwards;pointer-events:none}#splash img{width:min(220px,55vw)}@keyframes bye{to{opacity:0;visibility:hidden}}</style>
 <div id="splash" aria-hidden="true"><img src="icon-512.png" alt=""></div>
 <header><div class="wrap"><a href="index.html" class="logo"><img src="icon-192.png" alt="" width="34" height="34" style="vertical-align:middle;border-radius:8px"> SANO <b>TECH SHOP</b></a><input id="search" type="search" data-ph="search"><span class="langs"><button type="button" data-lang="en">EN</button> <button type="button" data-lang="fr">FR</button> <button type="button" data-lang="rw">RW</button></span></div></header>
@@ -52,12 +46,6 @@ f.parentNode.insertBefore(j,f);
 <script src="config.js"></script>
 <script src="lang.js"></script>
 <script>
-  
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K23VH3FJ"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
-
 let products=[], current="All", cfg=null, catsList=CATEGORIES, state="loading";
 const $=id=>document.getElementById(id), grid=$("grid"), search=$("search"), cats=$("cats");
 function drawCats(){
