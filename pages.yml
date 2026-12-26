@@ -46,7 +46,16 @@ jobs:
               const id = encodeURIComponent(p.id);
               const title = esc(p.name + " - " + Number(p.price_rwf).toLocaleString("en-US") + " RWF");
               const desc = esc((p.description || "Order from SANO TECH SHOP").slice(0, 150));
-              const image = p.image_url ? `<meta property="og:image" content="${esc(p.image_url)}">\n<meta name="twitter:card" content="summary_large_image">` : "";
+              let picture = p.image_url || (p.images && p.images[0]) || "";
+              // WhatsApp ntiyerekana amafoto manini: kora kopi nto
+              if (picture) try {
+                const r = await fetch(picture);
+                if (!r.ok) throw new Error(r.status);
+                fs.writeFileSync("/tmp/in", Buffer.from(await r.arrayBuffer()));
+                require("child_process").execFileSync("convert", ["/tmp/in[0]", "-auto-orient", "-resize", "1200x1200>", "-background", "white", "-flatten", "-strip", "-quality", "80", `_site/p/${id}.jpg`]);
+                picture = `${SITE}/p/${id}.jpg`;
+              } catch (e) { console.log("Photo", id, e.message); }
+              const image = picture ? `<meta property="og:image" content="${esc(picture)}">\n<meta name="twitter:card" content="summary_large_image">` : "";
               fs.writeFileSync(`_site/p/${id}.html`, `<!DOCTYPE html>
           <html lang="en"><head><meta charset="UTF-8">
           <title>${title}</title>
